@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة السعرات الحرارية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .food-card {
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .food-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .result-animation {
+            animation: slideInUp 0.6s ease-out;
+        }
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg">
+    <!-- Header -->
+    <header class="text-center py-8 text-white">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-center mb-4">
+                <i class="fas fa-calculator text-4xl mr-3 text-yellow-300"></i>
+                <h1 class="text-4xl md:text-5xl font-bold">حاسبة السعرات الحرارية</h1>
+            </div>
+            <p class="text-xl text-blue-100">احسب السعرات الحرارية في طعامك بدقة وسهولة</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 pb-8">
+        <div class="max-w-2xl mx-auto">
+            <!-- Calculator Card -->
+            <div class="food-card bg-white/20 backdrop-blur-lg rounded-3xl p-8 mb-8 border border-white/30">
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-yellow-400 rounded-full mb-4">
+                        <i class="fas fa-utensils text-2xl text-white"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-white mb-2">احسب سعراتك الحرارية</h2>
+                    <p class="text-blue-100">اختر نوع الطعام وأدخل الكمية</p>
+                </div>
+
+                <form id="calorieForm" class="space-y-6">
+                    <!-- Food Selection -->
+                    <div>
+                        <label for="foodType" class="block text-white font-semibold mb-3 text-lg">
+                            <i class="fas fa-list-ul ml-2 text-yellow-300"></i>
+                            نوع الطعام
+                        </label>
+                        <select id="foodType" class="w-full p-4 rounded-xl border-2 border-transparent bg-white/90 text-gray-800 font-medium text-lg focus:border-yellow-400 focus:outline-none transition-all duration-300" required>
+                            <option value="">اختر نوع الطعام...</option>
+                            <option value="2.17">🍳 البيض المقلي</option>
+                            <option value="1.16">🐟 التونة (مصفاة)</option>
+                            <option value="2.65">🍞 الخبز الأبيض</option>
+                            <option value="2.50">🍞 الخبز الأسمر</option>
+                            <option value="1.57">🍝 المعكرونة (مسلوقة)</option>
+                            <option value="4.80">🍜 الإندومي</option>
+                        </select>
+                    </div>
+
+                    <!-- Weight Input -->
+                    <div>
+                        <label for="weight" class="block text-white font-semibold mb-3 text-lg">
+                            <i class="fas fa-weight ml-2 text-yellow-300"></i>
+                            الكمية (بالغرام)
+                        </label>
+                        <input type="number" id="weight" min="1" placeholder="أدخل الكمية بالغرام" class="w-full p-4 rounded-xl border-2 border-transparent bg-white/90 text-gray-800 font-medium text-lg focus:border-yellow-400 focus:outline-none transition-all duration-300" required>
+                    </div>
+
+                    <!-- Calculate Button -->
+                    <button type="submit" class="w-full bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-bold py-4 px-8 rounded-xl text-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl">
+                        <i class="fas fa-calculator ml-2"></i>
+                        احسب السعرات الحرارية
+                    </button>
+                </form>
+            </div>
+
+            <!-- Result Card -->
+            <div id="resultCard" class="hidden food-card bg-white/20 backdrop-blur-lg rounded-3xl p-8 border border-white/30 result-animation">
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-20 h-20 bg-green-500 rounded-full mb-6 pulse-animation">
+                        <i class="fas fa-fire text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">نتيجة الحساب</h3>
+                    <div id="result" class="text-4xl font-bold text-yellow-300 mb-4"></div>
+                    <p class="text-blue-100 text-lg">سعرة حرارية</p>
+                    <div id="foodDetails" class="mt-6 p-4 bg-white/10 rounded-xl text-white"></div>
+                </div>
+            </div>
+
+            <!-- Food Info Cards -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+                <div class="food-card bg-white/15 backdrop-blur-lg rounded-2xl p-6 border border-white/20 text-center">
+                    <div class="text-4xl mb-3">🍳</div>
+                    <h4 class="text-white font-bold text-lg mb-2">البيض المقلي</h4>
+                    <p class="text-blue-100">2.17 سعرة/غرام</p>
+                </div>
+                <div class="food-card bg-white/15 backdrop-blur-lg rounded-2xl p-6 border border-white/20 text-center">
+                    <div class="text-4xl mb-3">🐟</div>
+                    <h4 class="text-white font-bold text-lg mb-2">التونة المصفاة</h4>
+                    <p class="text-blue-100">1.16 سعرة/غرام</p>
+                </div>
+                <div class="food-card bg-white/15 backdrop-blur-lg rounded-2xl p-6 border border-white/20 text-center">
+                    <div class="text-4xl mb-3">🍞</div>
+                    <h4 class="text-white font-bold text-lg mb-2">الخبز الأبيض</h4>
+                    <p class="text-blue-100">2.65 سعرة/غرام</p>
+                </div>
+                <div class="food-card bg-white/15 backdrop-blur-lg rounded-2xl p-6 border border-white/20 text-center">
+                    <div class="text-4xl mb-3">🍞</div>
+                    <h4 class="text-white font-bold text-lg mb-2">الخبز الأسمر</h4>
+                    <p class="text-blue-100">2.50 سعرة/غرام</p>
+                </div>
+                <div class="food-card bg-white/15 backdrop-blur-lg rounded-2xl p-6 border border-white/20 text-center">
+                    <div class="text-4xl mb-3">🍝</div>
+                    <h4 class="text-white font-bold text-lg mb-2">المعكرونة المسلوقة</h4>
+                    <p class="text-blue-100">1.57 سعرة/غرام</p>
+                </div>
+                <div class="food-card bg-white/15 backdrop-blur-lg rounded-2xl p-6 border border-white/20 text-center">
+                    <div class="text-4xl mb-3">🍜</div>
+                    <h4 class="text-white font-bold text-lg mb-2">الإندومي</h4>
+                    <p class="text-blue-100">4.80 سعرة/غرام</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-8 text-white/80">
+        <div class="container mx-auto px-4">
+            <p class="text-lg">
+                <i class="fas fa-heart text-red-400 ml-1"></i>
+                صُمم بعناية لمساعدتك في تتبع سعراتك الحرارية
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Food data with Arabic names
+        const foodData = {
+            '2.17': { name: 'البيض المقلي', icon: '🍳' },
+            '1.16': { name: 'التونة (مصفاة)', icon: '🐟' },
+            '2.65': { name: 'الخبز الأبيض', icon: '🍞' },
+            '2.50': { name: 'الخبز الأسمر', icon: '🍞' },
+            '1.57': { name: 'المعكرونة (مسلوقة)', icon: '🍝' },
+            '4.80': { name: 'الإندومي', icon: '🍜' }
+        };
+
+        document.getElementById('calorieForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const foodType = document.getElementById('foodType').value;
+            const weight = document.getElementById('weight').value;
+            
+            if (!foodType || !weight) {
+                alert('يرجى اختيار نوع الطعام وإدخال الكمية');
+                return;
+            }
+            
+            // Calculate calories
+            const caloriesPerGram = parseFloat(foodType);
+            const weightInGrams = parseFloat(weight);
+            const totalCalories = (caloriesPerGram * weightInGrams).toFixed(0);
+            
+            // Get food info
+            const foodInfo = foodData[foodType];
+            
+            // Display result
+            document.getElementById('result').textContent = totalCalories;
+            document.getElementById('foodDetails').innerHTML = `
+                <div class="flex items-center justify-center mb-2">
+                    <span class="text-2xl ml-2">${foodInfo.icon}</span>
+                    <span class="font-bold">${foodInfo.name}</span>
+                </div>
+                <div class="text-sm">
+                    <p>${weightInGrams} غرام × ${caloriesPerGram} سعرة/غرام = ${totalCalories} سعرة حرارية</p>
+                </div>
+            `;
+            
+            // Show result card with animation
+            const resultCard = document.getElementById('resultCard');
+            resultCard.classList.remove('hidden');
+            resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        // Reset result when form changes
+        document.getElementById('foodType').addEventListener('change', function() {
+            document.getElementById('resultCard').classList.add('hidden');
+        });
+
+        document.getElementById('weight').addEventListener('input', function() {
+            document.getElementById('resultCard').classList.add('hidden');
+        });
+
+        // Add number formatting for Arabic numerals
+        document.getElementById('weight').addEventListener('input', function(e) {
+            let value = e.target.value;
+            // Ensure only numbers are entered
+            value = value.replace(/[^\d]/g, '');
+            e.target.value = value;
+        });
+    </script>
+</body>
+</html>
